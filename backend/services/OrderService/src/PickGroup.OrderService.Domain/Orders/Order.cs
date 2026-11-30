@@ -43,7 +43,7 @@ public class Order : Common.Entity<OrderId>
     public string? ExternalId { get; private set; }
     
     // Компания/ИП, которая заказала
-    public string CustomerName { get; private set; }
+    public string CustomerName { get; private set; } = null!;
 
     // Имя человека, который принял заказ
     public string ManagerName { get; private set; } = null!;
@@ -85,28 +85,29 @@ public class Order : Common.Entity<OrderId>
         string managerPhoneNumber,
         string deliveryAddress,
         DeliverySchedule deliverySchedule,
-        string? comment)
+        string? comment,
+        IEnumerable<OrderItem> items)
     {
         if (orderId is null)
-            return Errors.General.ValueIsEmpty("orderId");
+            return Errors.General.ValueIsEmpty(nameof(orderId));
         
         if (string.IsNullOrWhiteSpace(orderNumber))
-            return Errors.General.ValueIsEmpty("orderNumber");
+            return Errors.General.ValueIsEmpty(nameof(orderNumber));
         
         if (string.IsNullOrWhiteSpace(customerName))
-            return Errors.General.ValueIsEmpty("customerName");
+            return Errors.General.ValueIsEmpty(nameof(customerName));
         
         if (string.IsNullOrWhiteSpace(managerName))
-            return Errors.General.ValueIsEmpty("managerName");
+            return Errors.General.ValueIsEmpty(nameof(managerName));
         
         if (string.IsNullOrWhiteSpace(managerPhoneNumber))
-            return Errors.General.ValueIsEmpty("managerPhoneNumber");
+            return Errors.General.ValueIsEmpty(nameof(managerPhoneNumber));
         
         if (string.IsNullOrWhiteSpace(deliveryAddress))
-            return Errors.General.ValueIsEmpty("deliveryAddress");
+            return Errors.General.ValueIsEmpty(nameof(deliveryAddress));
         
         if (deliverySchedule is null)
-            return Errors.General.ValueIsEmpty("deliverySchedule");
+            return Errors.General.ValueIsEmpty(nameof(deliverySchedule));
         
         var order = new Order(
             orderId, 
@@ -118,33 +119,70 @@ public class Order : Common.Entity<OrderId>
             deliveryAddress, 
             deliverySchedule,
             comment);
+
+        var addItemsResult = order.AddItemsInternal(items);
+        
+        if (addItemsResult.IsFailure)
+            return addItemsResult.Error;
         
         return order;
     }
 
     public UnitResult<Error> AddItem(OrderItem item)
     {
+        if (!Modify())
+            return Errors.Order.CanNotModify(Status);
         
         if (item is null)
-            return Errors.General.ValueIsEmpty("item");
+            return Errors.General.ValueIsEmpty(nameof(item));
+        
+        if (_items.Any(i => i.Id == item.Id))
+            return Errors.General.AlreadyExist(item.Id.Value);
         
         _items.Add(item);
+        
+        Version++;
+        UpdatedAt = DateTime.UtcNow;
         
         return Result.Success<Error>();
     }
 
     public UnitResult<Error> AddItems(IEnumerable<OrderItem> items)
     {
+        if (!Modify())
+            return Errors.Order.CanNotModify(Status);
+        
+        var addItemResult = AddItemsInternal(items);
+        
+        if (addItemResult.IsFailure)
+            return addItemResult.Error;
+        
+        Version++;
+        UpdatedAt = DateTime.UtcNow;
+        
+        return Result.Success<Error>();
+    }
+
+    private UnitResult<Error> AddItemsInternal(IEnumerable<OrderItem> items)
+    {
         if (items is null)
-            return Errors.General.ValueIsEmpty("items");
+            return Errors.General.ValueIsEmpty(nameof(items));
         
         var itemsToAdd = items.ToList();
         
         if (itemsToAdd.Count == 0)
-            return Errors.General.ValueIsEmpty("items");
+            return Errors.General.ValueIsEmpty(nameof(itemsToAdd));
         
-        if (itemsToAdd.Any(i => i is null))
-            return Errors.General.ValueIsEmpty("items");
+        var existingItemsIds = _items.Select(i => i.Id).ToHashSet();
+
+        foreach (var item in itemsToAdd)
+        {
+            if (item is null)
+                return Errors.General.ValueIsEmpty(nameof(items));
+            
+            if (!existingItemsIds.Add(item.Id))
+                return Errors.General.AlreadyExist(item.Id.Value);
+        }
         
         _items.AddRange(itemsToAdd);
         
@@ -153,13 +191,8 @@ public class Order : Common.Entity<OrderId>
 
     private bool Modify()
     {
-        if (Status == OrderStatus.ReleasedForDispatch ||
-            Status == OrderStatus.Fulfilled ||
-            Status == OrderStatus.Cancelled)
-        {
-            return false;
-        }
-        
-        return true;
+        return Status is OrderStatus.Pending 
+            or OrderStatus.ReadyForPicking 
+            or OrderStatus.InProgress;
     }
 }

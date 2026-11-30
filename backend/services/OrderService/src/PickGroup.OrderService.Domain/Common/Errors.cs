@@ -1,3 +1,5 @@
+using PickGroup.OrderService.Domain.Orders;
+
 namespace PickGroup.OrderService.Domain.Common;
 
 public class Errors
@@ -28,6 +30,21 @@ public class Errors
             var forId = id == null ? "" : $" for Id: {id} ";
 
             return Error.NotFound("record.not.found", $"record not found {forId}", $"field: {field}");
+        }
+        
+        public static Error AlreadyExist(Guid? id = null, string? field = null)
+        {
+            var forId = id == null ? "" : $" for Id: {id} ";
+
+            return Error.NotFound("record.already.exist", $"record already exist {forId}", $"field: {field}");
+        }
+    }
+
+    public static class Order
+    {
+        public static Error CanNotModify(OrderStatus status)
+        {
+            return Error.Conflict("order.cannot.modify", $"Order cannot be modified in status '{status}'");
         }
     }
 }
