@@ -124,6 +124,7 @@ public class Order : Common.Entity<OrderId>
 
     public UnitResult<Error> AddItem(OrderItem item)
     {
+        
         if (item is null)
             return Errors.General.ValueIsEmpty("item");
         
@@ -148,5 +149,17 @@ public class Order : Common.Entity<OrderId>
         _items.AddRange(itemsToAdd);
         
         return Result.Success<Error>();
+    }
+
+    private bool Modify()
+    {
+        if (Status == OrderStatus.ReleasedForDispatch ||
+            Status == OrderStatus.Fulfilled ||
+            Status == OrderStatus.Cancelled)
+        {
+            return false;
+        }
+        
+        return true;
     }
 }
