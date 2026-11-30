@@ -16,6 +16,7 @@ public record GetOrderResponse(
     int Version,
     string DeliveryAddress,
     GetDeliveryScheduleResponse DeliverySchedule,
+    string? Comment,
     DateTime CreatedAt,
     DateTime? UpdatedAt)
 {
@@ -35,6 +36,7 @@ public record GetOrderResponse(
                 order.DeliverySchedule.StartTime, 
                 order.DeliverySchedule.EndTime, 
                 order.DeliverySchedule.Shift),
+            order.Comment,
             order.CreatedAt,
             order.UpdatedAt);
     }

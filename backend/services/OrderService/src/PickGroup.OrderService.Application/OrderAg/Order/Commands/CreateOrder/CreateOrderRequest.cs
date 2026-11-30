@@ -11,7 +11,8 @@ public record CreateOrderRequestData(
     string ManagerName,
     string ManagerPhoneNumber,
     string DeliveryAddress,
-    CreateDeliveryScheduleRequest DeliverySchedule);
+    CreateDeliveryScheduleRequest DeliverySchedule,
+    string? Comment);
 
 public record CreateDeliveryScheduleRequest(string StartTime, string EndTime);
 

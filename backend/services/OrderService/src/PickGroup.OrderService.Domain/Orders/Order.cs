@@ -21,7 +21,8 @@ public class Order : Common.Entity<OrderId>
         string managerName,
         string managerPhoneNumber,
         string deliveryAddress,
-        DeliverySchedule deliverySchedule) : base(orderId)
+        DeliverySchedule deliverySchedule,
+        string? comment) : base(orderId)
     {
         OrderNumber = orderNumber;
         ExternalId = externalId;
@@ -30,6 +31,7 @@ public class Order : Common.Entity<OrderId>
         ManagerPhoneNumber = managerPhoneNumber;
         DeliveryAddress = deliveryAddress;
         DeliverySchedule = deliverySchedule;
+        Comment = comment;
         CreatedAt = DateTime.UtcNow;
         UpdatedAt = null;
     }
@@ -82,7 +84,8 @@ public class Order : Common.Entity<OrderId>
         string managerName,
         string managerPhoneNumber,
         string deliveryAddress,
-        DeliverySchedule deliverySchedule)
+        DeliverySchedule deliverySchedule,
+        string? comment)
     {
         if (orderId is null)
             return Errors.General.ValueIsEmpty("orderId");
@@ -113,7 +116,8 @@ public class Order : Common.Entity<OrderId>
             managerName, 
             managerPhoneNumber, 
             deliveryAddress, 
-            deliverySchedule);
+            deliverySchedule,
+            comment);
         
         return order;
     }
