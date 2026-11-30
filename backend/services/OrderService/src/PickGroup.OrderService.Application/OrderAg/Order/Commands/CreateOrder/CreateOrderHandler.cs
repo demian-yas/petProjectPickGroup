@@ -33,6 +33,7 @@ public class CreateOrderHandler
             orderId,
             request.Order.OrderNumber,
             request.Order.ExternalId,
+            request.Order.CustomerName,
             request.Order.ManagerName,
             request.Order.ManagerPhoneNumber,
             request.Order.DeliveryAddress,

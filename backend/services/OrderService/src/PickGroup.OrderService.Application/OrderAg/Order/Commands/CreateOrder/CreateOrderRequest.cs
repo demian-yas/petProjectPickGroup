@@ -7,6 +7,7 @@ public record CreateOrderRequest(CreateOrderRequestData Order, IReadOnlyCollecti
 public record CreateOrderRequestData(
     string OrderNumber,
     string? ExternalId,
+    string CustomerName,
     string ManagerName,
     string ManagerPhoneNumber,
     string DeliveryAddress,

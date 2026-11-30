@@ -17,6 +17,7 @@ public class Order : Common.Entity<OrderId>
         OrderId orderId, 
         string orderNumber,
         string? externalId,
+        string customerName,
         string managerName,
         string managerPhoneNumber,
         string deliveryAddress,
@@ -24,6 +25,7 @@ public class Order : Common.Entity<OrderId>
     {
         OrderNumber = orderNumber;
         ExternalId = externalId;
+        CustomerName = customerName;
         ManagerName = managerName;
         ManagerPhoneNumber = managerPhoneNumber;
         DeliveryAddress = deliveryAddress;
@@ -34,9 +36,12 @@ public class Order : Common.Entity<OrderId>
     
     // Номер, который видят сотрудники
     public string OrderNumber { get; private set; } = null!;
-    
+
     // ID заказа во внешней системе, например 1С
     public string? ExternalId { get; private set; }
+    
+    // Компания/ИП, которая заказала
+    public string CustomerName { get; private set; }
 
     // Имя человека, который принял заказ
     public string ManagerName { get; private set; } = null!;
@@ -60,6 +65,9 @@ public class Order : Common.Entity<OrderId>
     // Указанное время для доставки
     public DeliverySchedule DeliverySchedule { get; private set; } = null!;
     
+    // Комментарий от склада/заказчика
+    public string? Comment { get; private set; }
+    
     // Время создания
     public DateTime CreatedAt { get; private set; }
     
@@ -70,6 +78,7 @@ public class Order : Common.Entity<OrderId>
         OrderId orderId, 
         string orderNumber,
         string? externalId,
+        string customerName,
         string managerName,
         string managerPhoneNumber,
         string deliveryAddress,
@@ -80,6 +89,9 @@ public class Order : Common.Entity<OrderId>
         
         if (string.IsNullOrWhiteSpace(orderNumber))
             return Errors.General.ValueIsEmpty("orderNumber");
+        
+        if (string.IsNullOrWhiteSpace(customerName))
+            return Errors.General.ValueIsEmpty("customerName");
         
         if (string.IsNullOrWhiteSpace(managerName))
             return Errors.General.ValueIsEmpty("managerName");
@@ -97,10 +109,12 @@ public class Order : Common.Entity<OrderId>
             orderId, 
             orderNumber, 
             externalId, 
+            customerName,
             managerName, 
             managerPhoneNumber, 
             deliveryAddress, 
             deliverySchedule);
+        
         return order;
     }
 
