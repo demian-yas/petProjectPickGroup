@@ -29,20 +29,6 @@ public class CreateOrderHandler
         if (deliverySchedule.IsFailure)
             return deliverySchedule.Error;
 
-        var order = Domain.Orders.Order.Create(
-            orderId,
-            request.Order.OrderNumber,
-            request.Order.ExternalId,
-            request.Order.CustomerName,
-            request.Order.ManagerName,
-            request.Order.ManagerPhoneNumber,
-            request.Order.DeliveryAddress,
-            deliverySchedule.Value,
-            request.Order.Comment);
-        
-        if (order.IsFailure)
-            return order.Error;
-
         List<OrderItem> orderItems = [];
         
         foreach (var requestItem in request.Items)
@@ -65,10 +51,20 @@ public class CreateOrderHandler
             orderItems.Add(orderItem.Value);
         }
         
-        var orderItemsResult = order.Value.AddItems(orderItems);
+        var order = Domain.Orders.Order.Create(
+            orderId,
+            request.Order.OrderNumber,
+            request.Order.ExternalId,
+            request.Order.CustomerName,
+            request.Order.ManagerName,
+            request.Order.ManagerPhoneNumber,
+            request.Order.DeliveryAddress,
+            deliverySchedule.Value,
+            request.Order.Comment,
+            orderItems);
         
-        if (orderItemsResult.IsFailure)
-            return orderItemsResult.Error;
+        if(order.IsFailure)
+            return order.Error;
         
         await _orderRepository.AddOrderAsync(order.Value, ct);
         
