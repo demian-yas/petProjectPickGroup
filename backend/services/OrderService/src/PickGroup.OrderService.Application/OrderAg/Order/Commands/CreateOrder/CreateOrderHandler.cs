@@ -37,7 +37,8 @@ public class CreateOrderHandler
             request.Order.ManagerName,
             request.Order.ManagerPhoneNumber,
             request.Order.DeliveryAddress,
-            deliverySchedule.Value);
+            deliverySchedule.Value,
+            request.Order.Comment);
         
         if (order.IsFailure)
             return order.Error;
