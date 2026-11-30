@@ -6,6 +6,7 @@ namespace PickGroup.OrderService.Application.OrderAg.Order.Queries.GetOrders;
 public record OrderSummaryDto(
     Guid Id,
     string OrderNumber,
+    string CustomerName,
     int Version,
     OrderStatus Status,
     string DeliveryAddress,

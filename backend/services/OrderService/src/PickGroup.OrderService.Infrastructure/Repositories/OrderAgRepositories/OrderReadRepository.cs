@@ -26,6 +26,7 @@ public class OrderReadRepository : IOrderReadRepository
             .Select(o => new OrderSummaryDto(
                 o.Id.Value,
                 o.OrderNumber,
+                o.CustomerName,
                 o.Version,
                 o.Status,
                 o.DeliveryAddress,
