@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using CSharpFunctionalExtensions;
 using PickGroup.OrderService.Domain.Common;
 using PickGroup.OrderService.Domain.Orders.OrdersIds;
@@ -71,8 +70,8 @@ public class OrderItem : Common.Entity<OrderItemId>
         
         if (string.IsNullOrWhiteSpace(productName))
             return Errors.General.ValueIsEmpty(nameof(productName));
-        
-        if (requiredQuantity <= 0)
+
+        if (!ValidateQuantity(requiredQuantity, unit))
             return Errors.General.ValueIsInvalid(nameof(requiredQuantity));
         
         var orderItem = new OrderItem(
@@ -84,7 +83,34 @@ public class OrderItem : Common.Entity<OrderItemId>
             comment,
             requiredQuantity,
             unit);
+        
 
         return orderItem;
+    }
+
+    internal UnitResult<Error> IncreaseQuantity(decimal newQuantity)
+    {
+        var unit = Unit;
+        
+        if (newQuantity < RequiredQuantity)
+            return Errors.General.ValueIsInvalid(nameof(newQuantity));
+        
+        if (!ValidateQuantity(newQuantity, unit))
+            return Errors.General.ValueIsInvalid(nameof(newQuantity));
+
+        RequiredQuantity = newQuantity;
+        
+        return Result.Success<Error>();
+    }
+
+    private static bool ValidateQuantity(decimal quantity, Unit unit)
+    {
+        if (quantity <= 0)
+            return false;
+
+        if (quantity % 1 != 0 && unit != Unit.Kilograms)
+            return false;
+        
+        return true;
     }
 }
