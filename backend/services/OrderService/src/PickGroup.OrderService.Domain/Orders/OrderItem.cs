@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using CSharpFunctionalExtensions;
 using PickGroup.OrderService.Domain.Common;
 using PickGroup.OrderService.Domain.Orders.OrdersIds;
@@ -11,7 +12,7 @@ public class OrderItem : Common.Entity<OrderItemId>
 
     private OrderItem(
         OrderItemId orderItemId,
-        string? externalId,
+        string productCode,
         string storageLocationCode,
         string productName,
         bool requiresManufactureDate,
@@ -19,7 +20,7 @@ public class OrderItem : Common.Entity<OrderItemId>
         decimal requiredQuantity,
         Unit unit) : base(orderItemId)
     {
-        ExternalId = externalId;
+        ProductCode = productCode;
         StorageLocationCode = storageLocationCode;
         ProductName = productName;
         RequiresManufactureDate = requiresManufactureDate;
@@ -27,10 +28,10 @@ public class OrderItem : Common.Entity<OrderItemId>
         RequiredQuantity = requiredQuantity;
         Unit = unit;
     }
-    
-    // ID товара во внешней системе, например 1С
-    public string? ExternalId { get; private set; }
 
+    // Код продукта
+    public string ProductCode { get; private set; } = null!;
+    
     // Место хранения товара
     public string StorageLocationCode { get; private set; } = null!;
     
@@ -51,7 +52,7 @@ public class OrderItem : Common.Entity<OrderItemId>
 
     public static Result<OrderItem, Error> Create(
         OrderItemId orderItemId,
-        string? externalId,
+        string productCode,
         string storageLocationCode,
         string productName,
         bool requiresManufactureDate,
@@ -60,20 +61,23 @@ public class OrderItem : Common.Entity<OrderItemId>
         Unit unit)
     {
         if (orderItemId is null)
-            return Errors.General.ValueIsEmpty("orderItemId");
+            return Errors.General.ValueIsEmpty(nameof(orderItemId));
+        
+        if (string.IsNullOrWhiteSpace(productCode))
+            return Errors.General.ValueIsEmpty(nameof(productCode));
         
         if (string.IsNullOrWhiteSpace(storageLocationCode))
-            return Errors.General.ValueIsEmpty("storageLocationCode");
+            return Errors.General.ValueIsEmpty(nameof(storageLocationCode));
         
         if (string.IsNullOrWhiteSpace(productName))
-            return Errors.General.ValueIsEmpty("productName");
+            return Errors.General.ValueIsEmpty(nameof(productName));
         
         if (requiredQuantity <= 0)
-            return Errors.General.ValueIsInvalid("requiredQuantity");
+            return Errors.General.ValueIsInvalid(nameof(requiredQuantity));
         
         var orderItem = new OrderItem(
             orderItemId,
-            externalId,
+            productCode,
             storageLocationCode,
             productName,
             requiresManufactureDate,

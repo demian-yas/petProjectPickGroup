@@ -23,8 +23,6 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
                 i => i.Value,
                 value => OrderItemId.Create(value));
 
-        builder.Property(o => o.ExternalId);
-
         builder.Property(o => o.StorageLocationCode)
             .IsRequired();
         
