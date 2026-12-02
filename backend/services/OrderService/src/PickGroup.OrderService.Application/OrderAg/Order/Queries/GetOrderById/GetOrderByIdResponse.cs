@@ -46,8 +46,6 @@ public record GetDeliveryScheduleResponse(DateTime StartTime, DateTime EndTime, 
 
 public record GetOrderItemsResponse(
     Guid Id,
-    string? ExternalId,
-    string StorageLocationCode,
     string ProductName,
     bool RequiresManufactureDate,
     string? Comment,
@@ -58,8 +56,6 @@ public record GetOrderItemsResponse(
     {
         return new GetOrderItemsResponse(
             orderItem.Id.Value,
-            orderItem.ExternalId,
-            orderItem.StorageLocationCode,
             orderItem.ProductName,
             orderItem.RequiresManufactureDate,
             orderItem.Comment,

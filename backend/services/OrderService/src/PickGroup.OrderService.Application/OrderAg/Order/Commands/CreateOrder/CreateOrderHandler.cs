@@ -37,8 +37,7 @@ public class CreateOrderHandler
             
             var orderItem = OrderItem.Create(
                 orderItemId,
-                requestItem.ExternalId,
-                requestItem.StorageLocationCode,
+                requestItem.productCode,
                 requestItem.ProductName,
                 requestItem.RequiresManufactureDate,
                 requestItem.Comment,

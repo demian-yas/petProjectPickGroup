@@ -12,7 +12,6 @@ public class OrderItem : Common.Entity<OrderItemId>
     private OrderItem(
         OrderItemId orderItemId,
         string productCode,
-        string storageLocationCode,
         string productName,
         bool requiresManufactureDate,
         string? comment,
@@ -20,7 +19,6 @@ public class OrderItem : Common.Entity<OrderItemId>
         Unit unit) : base(orderItemId)
     {
         ProductCode = productCode;
-        StorageLocationCode = storageLocationCode;
         ProductName = productName;
         RequiresManufactureDate = requiresManufactureDate;
         Comment = comment;
@@ -30,9 +28,6 @@ public class OrderItem : Common.Entity<OrderItemId>
 
     // Код продукта
     public string ProductCode { get; private set; } = null!;
-    
-    // Место хранения товара
-    public string StorageLocationCode { get; private set; } = null!;
     
     // Наименование товара
     public string ProductName { get; private set; } = null!;
@@ -52,7 +47,6 @@ public class OrderItem : Common.Entity<OrderItemId>
     public static Result<OrderItem, Error> Create(
         OrderItemId orderItemId,
         string productCode,
-        string storageLocationCode,
         string productName,
         bool requiresManufactureDate,
         string? comment,
@@ -65,9 +59,6 @@ public class OrderItem : Common.Entity<OrderItemId>
         if (string.IsNullOrWhiteSpace(productCode))
             return Errors.General.ValueIsEmpty(nameof(productCode));
         
-        if (string.IsNullOrWhiteSpace(storageLocationCode))
-            return Errors.General.ValueIsEmpty(nameof(storageLocationCode));
-        
         if (string.IsNullOrWhiteSpace(productName))
             return Errors.General.ValueIsEmpty(nameof(productName));
 
@@ -77,7 +68,6 @@ public class OrderItem : Common.Entity<OrderItemId>
         var orderItem = new OrderItem(
             orderItemId,
             productCode,
-            storageLocationCode,
             productName,
             requiresManufactureDate,
             comment,
