@@ -17,8 +17,7 @@ public record CreateOrderRequestData(
 public record CreateDeliveryScheduleRequest(string StartTime, string EndTime);
 
 public record CreateOrderItemsRequest(
-    string? ExternalId,
-    string StorageLocationCode,
+    string productCode,
     string ProductName,
     bool RequiresManufactureDate,
     string? Comment,

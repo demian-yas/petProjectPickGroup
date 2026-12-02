@@ -22,9 +22,6 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
             .HasConversion(
                 i => i.Value,
                 value => OrderItemId.Create(value));
-
-        builder.Property(o => o.StorageLocationCode)
-            .IsRequired();
         
         builder.Property(o => o.ProductName)
             .IsRequired();
