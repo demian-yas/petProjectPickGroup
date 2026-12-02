@@ -1,6 +1,7 @@
 using PickGroup.OrderService.Domain.Common;
 using PickGroup.OrderService.Domain.Orders;
 using PickGroup.OrderService.Domain.Orders.OrdersIds;
+using PickGroup.OrderService.UnitTests.Factories;
 
 namespace PickGroup.OrderService.UnitTests.Domain.Orders;
 
@@ -9,15 +10,7 @@ public class OrderItemTests
     [Fact]
     public void Create_WhenOrderItemIdIsNull_ShouldReturnFailure()
     {
-        var resultOrderItem = OrderItem.Create(
-            orderItemId: null!,
-            externalId: null,
-            storageLocationCode: "B-02-01",
-            productName: "Сахар 1 кг",
-            requiresManufactureDate: false,
-            comment: null,
-            requiredQuantity: 10,
-            unit: Unit.Kilograms);
+        var resultOrderItem = OrderItemFactory.Create(null!);
         
         //assert
         Assert.True(resultOrderItem.IsFailure);
@@ -25,27 +18,19 @@ public class OrderItemTests
     }
 
     [Theory]
-    [InlineData(null, "Сахар 1 кг", "storageLocationCode")]
+    [InlineData(null, "Сахар 1 кг", "productCode")]
     [InlineData("B-02-01", null, "productName")]
-    [InlineData("", "Сахар 1 кг", "storageLocationCode")]
+    [InlineData("", "Сахар 1 кг", "productCode")]
     [InlineData("B-02-01", "", "productName")]
-    [InlineData(" ", "Сахар 1 кг", "storageLocationCode")]
+    [InlineData(" ", "Сахар 1 кг", "productCode")]
     [InlineData("B-02-01", " ", "productName")]
-    public void Create_WhenParamIsNullOrWhiteSpace_ShouldReturnFailure(string? storageLocationCode, string? productName, string paramName)
+    public void Create_WhenParamIsNullOrWhiteSpace_ShouldReturnFailure(string? productCode, string? productName, string paramName)
     {
         //arrange
         var orderItemId = OrderItemId.NewOrderItemId();
         
         //act
-        var resultOrderItem = OrderItem.Create(
-            orderItemId: orderItemId,
-            externalId: null,
-            storageLocationCode: storageLocationCode!,
-            productName: productName!,
-            requiresManufactureDate: false,
-            comment: null,
-            requiredQuantity: 10,
-            unit: Unit.Kilograms);
+        var resultOrderItem = OrderItemFactory.Create(orderItemId, productCode: productCode!, productName: productName!);
         
         //assert
         Assert.True(resultOrderItem.IsFailure);
@@ -61,15 +46,24 @@ public class OrderItemTests
         var orderItemId = OrderItemId.NewOrderItemId();
         
         //act
-        var resultOrderItem = OrderItem.Create(
-            orderItemId: orderItemId,
-            externalId: null,
-            storageLocationCode: "B-02-01",
-            productName: "Сахар 1 кг",
-            requiresManufactureDate: false,
-            comment: null,
-            requiredQuantity: requiredQuantity,
-            unit: Unit.Kilograms);
+        var resultOrderItem = OrderItemFactory.Create(orderItemId, requiredQuantity: requiredQuantity);
+        
+        //assert
+        Assert.True(resultOrderItem.IsFailure);
+        Assert.Equal(Errors.General.ValueIsInvalid("requiredQuantity"), resultOrderItem.Error);
+    }
+
+    [Theory]
+    [InlineData(Unit.Packs)]
+    [InlineData(Unit.Pieces)]
+    [InlineData(Unit.Boxes)]
+    public void Create_WhenRequiredQuantityIsFractionalAndUnitIsNotKilograms_ShouldReturnFailure(Unit unit)
+    {
+        //arrange
+        var orderItemId = OrderItemId.NewOrderItemId();
+        
+        //act
+        var resultOrderItem = OrderItemFactory.Create(orderItemId, requiredQuantity: 1.5m, unit: unit);
         
         //assert
         Assert.True(resultOrderItem.IsFailure);
@@ -77,21 +71,31 @@ public class OrderItemTests
     }
 
     [Fact]
+    public void Create_WhenRequiredQuantityIsFractionalAndUnitIsKilograms_ShouldReturnSuccess()
+    {
+        //arrange
+        var orderItemId = OrderItemId.NewOrderItemId();
+        
+        //act
+        var resultOrderItem = OrderItemFactory.Create(orderItemId, requiredQuantity: 1.5m, unit: Unit.Kilograms);
+        
+        //assert
+        Assert.True(resultOrderItem.IsSuccess);
+        
+        var orderItem = resultOrderItem.Value;
+        
+        Assert.Equal(1.5m, orderItem.RequiredQuantity);
+        Assert.Equal(Unit.Kilograms, orderItem.Unit);
+    }
+    
+    [Fact]
     public void Create_WhenArgumentsAreValid_CreateOrderItem()
     {
         //arrange
         var orderItemId = OrderItemId.NewOrderItemId();
         
         //act
-        var resultOrderItem = OrderItem.Create(
-            orderItemId: orderItemId,
-            externalId: null,
-            storageLocationCode: "B-02-01",
-            productName: "Сахар 1 кг",
-            requiresManufactureDate: false,
-            comment: null,
-            requiredQuantity: 0.25m,
-            unit: Unit.Kilograms);
+        var resultOrderItem = OrderItemFactory.Create(orderItemId);
         
         
         //assert
@@ -100,12 +104,69 @@ public class OrderItemTests
         var orderItem = resultOrderItem.Value;
         
         Assert.Equal(orderItemId, orderItem.Id);
-        Assert.Null(orderItem.ExternalId);
-        Assert.Equal("B-02-01", orderItem.StorageLocationCode);
-        Assert.Equal("Сахар 1 кг", orderItem.ProductName);
-        Assert.False(orderItem.RequiresManufactureDate);
+        Assert.Equal("MILK-001", orderItem.ProductCode);
+        Assert.Equal("Молоко 3.2 %", orderItem.ProductName);
+        Assert.True(orderItem.RequiresManufactureDate);
         Assert.Null(orderItem.Comment);
-        Assert.Equal(0.25m, orderItem.RequiredQuantity);
-        Assert.Equal(Unit.Kilograms, orderItem.Unit);
+        Assert.Equal(10, orderItem.RequiredQuantity);
+        Assert.Equal(Unit.Packs, orderItem.Unit);
+    }
+    
+    [Fact]
+    public void IncreaseQuantity_WhenNewQuantityLessThanRequiredQuantity_ShouldReturnFailure()
+    {
+        //arrange
+        var orderItem = OrderItemFactory.CreateValid();
+        
+        //act
+        var updateOrderItem = orderItem.IncreaseQuantity(5);
+        
+        //assert
+        Assert.True(updateOrderItem.IsFailure);
+        Assert.Equal(Errors.General.ValueIsInvalid("newQuantity"), updateOrderItem.Error);
+        Assert.Equal(10, orderItem.RequiredQuantity);
+    }
+
+    [Theory]
+    [InlineData(Unit.Packs)]
+    [InlineData(Unit.Pieces)]
+    [InlineData(Unit.Boxes)]
+    public void IncreaseQuantity_WhenNewQuantityIsFractionalAndUnitIsNotKilograms_ShouldReturnFailure(Unit unit)
+    {
+        //arrange
+        var orderItemId = OrderItemId.NewOrderItemId();
+        var resultOrderItem = OrderItemFactory.Create(orderItemId, unit: unit);
+        var orderItem = resultOrderItem.Value;
+        
+        //act
+        var updateOrderItem = orderItem.IncreaseQuantity(12.5m);
+        
+        //assert
+        Assert.True(updateOrderItem.IsFailure);
+        Assert.Equal(Errors.General.ValueIsInvalid("newQuantity"), updateOrderItem.Error);
+        Assert.Equal(10, orderItem.RequiredQuantity);
+    }
+
+    [Theory]
+    [InlineData(10, Unit.Kilograms)]
+    [InlineData(20.5, Unit.Kilograms)]
+    [InlineData(20, Unit.Packs)]
+    [InlineData(10, Unit.Packs)]
+    public void IncreaseQuantity_WhenArgumentsAreValid_ShouldReturnSuccess(decimal newQuantity, Unit unit)
+    {
+        //arrange
+        var orderItemId = OrderItemId.NewOrderItemId();
+        var resultOrderItem = OrderItemFactory.Create(orderItemId, unit: unit);
+        
+        Assert.True(resultOrderItem.IsSuccess);
+        
+        var orderItem = resultOrderItem.Value;
+        
+        //act
+        var updateOrderItem = orderItem.IncreaseQuantity(newQuantity);
+        
+        //assert
+        Assert.True(updateOrderItem.IsSuccess);
+        Assert.Equal(newQuantity, orderItem.RequiredQuantity);
     }
 }
