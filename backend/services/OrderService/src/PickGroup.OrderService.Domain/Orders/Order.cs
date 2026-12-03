@@ -163,6 +163,35 @@ public class Order : Common.Entity<OrderId>
         return Result.Success<Error>();
     }
 
+    public UnitResult<Error> IncreaseItemQuantity(OrderItemId orderItemId, decimal newQuantity)
+    {
+        if (orderItemId is null)
+            return Errors.General.ValueIsEmpty(nameof(orderItemId));
+        
+        if (!Modify())
+            return Errors.Order.CanNotModify(Status);
+        
+        var item = _items.FirstOrDefault(i => i.Id == orderItemId);
+        
+        if (item is null)
+            return Errors.General.NotFound(orderItemId.Value);
+        
+        var oldQuantity = item.RequiredQuantity;
+        
+        var itemIncreaseResult = item.IncreaseQuantity(newQuantity);
+        
+        if (itemIncreaseResult.IsFailure)
+            return itemIncreaseResult.Error;
+
+        if (oldQuantity < item.RequiredQuantity)
+        {
+            Version++;
+            UpdatedAt = DateTime.UtcNow;
+        }
+        
+        return Result.Success<Error>();
+    }
+    
     private UnitResult<Error> AddItemsInternal(IEnumerable<OrderItem> items)
     {
         if (items is null)
