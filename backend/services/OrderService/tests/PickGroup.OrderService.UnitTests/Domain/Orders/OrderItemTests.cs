@@ -50,7 +50,7 @@ public class OrderItemTests
         
         //assert
         Assert.True(resultOrderItem.IsFailure);
-        Assert.Equal(Errors.General.ValueIsInvalid("requiredQuantity"), resultOrderItem.Error);
+        Assert.Equal(Errors.General.ValueIsNegativeOrZero(requiredQuantity), resultOrderItem.Error);
     }
 
     [Theory]
@@ -61,13 +61,14 @@ public class OrderItemTests
     {
         //arrange
         var orderItemId = OrderItemId.NewOrderItemId();
+        var requredQuantity = 1.5m;
         
         //act
         var resultOrderItem = OrderItemFactory.Create(orderItemId, requiredQuantity: 1.5m, unit: unit);
         
         //assert
         Assert.True(resultOrderItem.IsFailure);
-        Assert.Equal(Errors.General.ValueIsInvalid("requiredQuantity"), resultOrderItem.Error);
+        Assert.Equal(Errors.OrderItem.FractionalQuantityNotAllowed(requredQuantity, unit), resultOrderItem.Error);
     }
 
     [Fact]
@@ -117,13 +118,14 @@ public class OrderItemTests
     {
         //arrange
         var orderItem = OrderItemFactory.CreateValid();
+        decimal newQuantity = 5;
         
         //act
-        var updateOrderItem = orderItem.IncreaseQuantity(5);
+        var updateOrderItem = orderItem.IncreaseQuantity(newQuantity);
         
         //assert
         Assert.True(updateOrderItem.IsFailure);
-        Assert.Equal(Errors.General.ValueIsInvalid("newQuantity"), updateOrderItem.Error);
+        Assert.Equal(Errors.OrderItem.QuantityCannotBeDecreased(orderItem.RequiredQuantity, newQuantity), updateOrderItem.Error);
         Assert.Equal(10, orderItem.RequiredQuantity);
     }
 
@@ -137,13 +139,14 @@ public class OrderItemTests
         var orderItemId = OrderItemId.NewOrderItemId();
         var resultOrderItem = OrderItemFactory.Create(orderItemId, unit: unit);
         var orderItem = resultOrderItem.Value;
+        decimal newQuantity = 12.5m;
         
         //act
         var updateOrderItem = orderItem.IncreaseQuantity(12.5m);
         
         //assert
         Assert.True(updateOrderItem.IsFailure);
-        Assert.Equal(Errors.General.ValueIsInvalid("newQuantity"), updateOrderItem.Error);
+        Assert.Equal(Errors.OrderItem.FractionalQuantityNotAllowed(newQuantity, unit), updateOrderItem.Error);
         Assert.Equal(10, orderItem.RequiredQuantity);
     }
 
