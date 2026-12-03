@@ -62,8 +62,10 @@ public class OrderItem : Common.Entity<OrderItemId>
         if (string.IsNullOrWhiteSpace(productName))
             return Errors.General.ValueIsEmpty(nameof(productName));
 
-        if (!ValidateQuantity(requiredQuantity, unit))
-            return Errors.General.ValueIsInvalid(nameof(requiredQuantity));
+        var validationQuantityResult = ValidateQuantity(requiredQuantity, unit);
+        
+        if (validationQuantityResult.IsFailure)
+            return validationQuantityResult.Error;
         
         var orderItem = new OrderItem(
             orderItemId,
@@ -83,24 +85,26 @@ public class OrderItem : Common.Entity<OrderItemId>
         var unit = Unit;
         
         if (newQuantity < RequiredQuantity)
-            return Errors.General.ValueIsInvalid(nameof(newQuantity));
+            return Errors.OrderItem.QuantityCannotBeDecreased(RequiredQuantity, newQuantity);
         
-        if (!ValidateQuantity(newQuantity, unit))
-            return Errors.General.ValueIsInvalid(nameof(newQuantity));
+        var validationQuantityResult = ValidateQuantity(newQuantity, unit);
+        
+        if (validationQuantityResult.IsFailure)
+            return validationQuantityResult.Error;
 
         RequiredQuantity = newQuantity;
         
         return Result.Success<Error>();
     }
 
-    private static bool ValidateQuantity(decimal quantity, Unit unit)
+    private static UnitResult<Error> ValidateQuantity(decimal quantity, Unit unit)
     {
         if (quantity <= 0)
-            return false;
+            return Errors.General.ValueIsNegativeOrZero(quantity);
 
         if (quantity % 1 != 0 && unit != Unit.Kilograms)
-            return false;
+            return Errors.OrderItem.FractionalQuantityNotAllowed(quantity, unit);
         
-        return true;
+        return Result.Success<Error>();
     }
 }
